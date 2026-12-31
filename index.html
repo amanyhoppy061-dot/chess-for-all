@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>الشطرنج الملكي — 2D / 3D / 4D • ELO • الافتتاحيات و420+ لغز</title>
+<style>
+  :root {
+    --bg-deep: #070b14;
+    --bg-panel: rgba(14, 22, 38, 0.90);
+    --gold: #eab308;
+    --gold-bright: #fde047;
+    --gold-dim: rgba(234, 179, 8, 0.28);
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --purple: #a855f7;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: rgba(234, 179, 8, 0.28);
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 20%, #16223b 0%, #070b14 75%);
+    color: var(--text-main);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+  }
+
+  /* LIVE ANIMATED LOBBY */
+  #lobby {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 16px;
+    background: radial-gradient(ellipse at top, rgba(30, 41, 75, 0.92), rgba(6, 10, 19, 0.98));
+    backdrop-filter: blur(10px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    overflow-y: auto;
+  }
+  #lobby.hidden { opacity: 0; pointer-events: none; transform: scale(1.03); }
+
+  .floating-pieces {
+    position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+  }
+  .float-glyph {
+    position: absolute;
+    color: rgba(234, 179, 8, 0.14);
+    animation: floatUp linear infinite;
+    text-shadow: 0 0 18px rgba(234, 179, 8, 0.25);
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(0deg) scale(0.8); opacity: 0; }
+    15% { opacity: 0.78; }
+    85% { opacity: 0.78; }
+    100% { transform: translateY(-15vh) rotate(360deg) scale(1.2); opacity: 0; }
+  }
+
+  .lobby-card {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 560px;
+    margin: auto 0;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 22px 18px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.78), inset 0 0 25px rgba(234, 179, 8, 0.08);
+    text-align: center;
+  }
+  .crown-badge {
+    display: inline-block;
+    padding: 5px 15px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(234,179,8,0.18), rgba(56,189,248,0.18));
+    border: 1px solid var(--gold-dim);
+    color: var(--gold-bright);
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  h1.title {
+    margin: 0 0 4px;
+    font-size: 26px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fffbeb 0%, #facc15 50%, #d97706 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    margin: 0 0 14px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+  }
+
+  /* ELO BANNER IN LOBBY */
+  .elo-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 16px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    text-align: right;
+  }
+  .elo-score {
+    font-size: 22px; font-weight: 900; color: var(--emerald);
+  }
+  .elo-rank {
+    font-size: 12px; color: var(--gold-bright); font-weight: 700;
+  }
+  .elo-stats {
+    font-size: 11px; color: var(--text-muted); text-align: left;
+  }
+
+  .section-label {
+    display: block; text-align: right;
+    font-size: 13px; font-weight: 700; color: var(--gold);
+    margin: 12px 0 7px;
+  }
+  .btn-group {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .btn-group.two { grid-template-columns: repeat(2, 1fr); }
+  .btn-group.four { grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 480px) {
+    .btn-group.four { grid-template-columns: repeat(4, 1fr); }
+  }
+  .opt-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-main);
+    padding: 10px 7px;
+    border-radius: 14px;
+    font-size: 13.5px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .opt-btn small { display: block; font-size: 10.5px; font-weight: 400; color: var(--text-muted); margin-top: 2px; }
+  .opt-btn.active {
+    background: linear-gradient(135deg, rgba(234, 179, 8, 0.28), rgba(217, 119, 6, 0.2));
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 16px rgba(234, 179, 8, 0.28);
+    color: #fff;
+  }
+
+  .sub-panel {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    text-align: right;
+  }
+  .slider-header {
+    display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;
+  }
+  input[type=range] {
+    width: 100%; accent-color: var(--gold); cursor: pointer;
+  }
+  select.royal-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-top: 6px;
+    outline: none;
+  }
+
+  .start-btn {
+    width: 100%; margin-top: 16px; padding: 14px;
+    border: none; border-radius: 16px;
+    background: linear-gradient(135deg, #facc15 0%, #d97706 100%);
+    color: #090d16; font-size: 17px; font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(234, 179, 8, 0.4);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  /* IN-GAME HUD */
+  #game-ui {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    justify-content: space-between; pointer-events: none; z-index: 5;
+  }
+  .top-bar {
+    pointer-events: auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(7,11,20,0.94), rgba(7,11,20,0.45));
+    border-bottom: 1px solid rgba(234, 179, 8, 0.16);
+  }
+  .pill {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid var(--border);
+    padding: 5px 11px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+  .dot.black { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+  .icon-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #fff; border-radius: 11px; padding: 6px 10px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .icon-btn.active { border-color: var(--gold); color: var(--gold-bright); background: rgba(234,179,8,0.16); }
+
+  /* MISSION / TASK BOX FOR PUZZLES & OPENINGS */
+  #mission-card {
+    pointer-events: auto;
+    display: none;
+    margin: 8px auto 0;
+    width: calc(100% - 24px);
+    max-width: 620px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 16px;
+    padding: 10px 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    text-align: right;
+  }
+  #mission-card.visible { display: block; }
+  .mission-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--cyan); font-weight: 800; margin-bottom: 4px;
+  }
+  .mission-body {
+    font-size: 13.5px; font-weight: 700; color: #f8fafc; line-height: 1.45;
+  }
+  .mission-sub {
+    font-size: 11.5px; color: var(--gold-bright); margin-top: 3px;
+  }
+
+  #canvas-wrap { position: fixed; inset: 0; z-index: 1; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  .bottom-bar {
+    pointer-events: auto;
+    padding: 8px 12px 14px;
+    background: linear-gradient(0deg, rgba(7,11,20,0.96), rgba(7,11,20,0.38));
+    display: flex; flex-direction: column; gap: 7px; align-items: center;
+  }
+  .timeline-bar {
+    display: none; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: center;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 5px 11px; border-radius: 14px;
+    font-size: 12px; color: var(--cyan);
+  }
+  .timeline-bar.visible { display: flex; }
+  .status-banner {
+    font-size: 13.5px; font-weight: 700; color: var(--gold-bright);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+    min-height: 20px; text-align: center;
+  }
+  .controls-row {
+    display: flex; gap: 7px; flex-wrap: wrap; justify-content: center;
+  }
+
+  #promo-modal {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(5, 8, 17, 0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center;
+  }
+  #promo-modal.open { display: flex; }
+  .promo-box {
+    background: var(--bg-panel); border: 1px solid var(--gold);
+    border-radius: 20px; padding: 20px; text-align: center;
+  }
+  .promo-choices { display: flex; gap: 12px; margin-top: 14px; }
+  .promo-btn {
+    font-size: 34px; width: 62px; height: 62px;
+    border-radius: 14px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06); color: #fff; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="canvas-wrap"><canvas id="boardCanvas"></canvas></div>
+
+<div id="lobby">
+  <div class="floating-pieces" id="floatingPieces"></div>
+  <div class="lobby-card">
+    <div class="crown-badge">♔ أكاديمية الشطرنج الملكي المتكاملة ♚</div>
+    <h1 class="title">الشطرنج الملكي 2D • 3D • 4D</h1>
+    <p class="subtitle">لوبي حي • موسيقى هادئة • نظام ELO • تدريب الافتتاحيات • 420+ لغز عشوائي</p>
+
+    <div class="elo-card">
+      <div>
+        <div style="font-size:11px;color:var(--text-muted)">تصنيفك الدولي (ELO)</div>
+        <div class="elo-score" id="lobbyEloVal">1200</div>
+        <div class="elo-rank" id="lobbyEloRank">مقاتل شطرنج صاعد ⚔️</div>
+      </div>
+      <div class="elo-stats">
+        <div>الألغاز المحلولة: <strong id="lobbyPuzzlesSolved" style="color:#fff">0</strong> / <strong id="lobbyTotalPuzzles">420</strong></div>
+        <div>الافتتاحيات المتقنة: <strong id="lobbyOpeningsDone" style="color:#fff">0</strong> / 8</div>
+        <div>سجل المباريات: <strong id="lobbyWinLoss" style="color:#fff">0 فوز • 0 خسارة</strong></div>
+      </div>
+    </div>
+
+    <span class="section-label">1. اختر بُعد الرؤية واللعب:</span>
+    <div class="btn-group" id="dimGroup">
+      <button class="opt-btn" data-dim="2D">ثنائي 2D<small>رقعة كلاسيكية</small></button>
+      <button class="opt-btn active" data-dim="3D">ثلاثي 3D<small>منظور مجسم</small></button>
+      <button class="opt-btn" data-dim="4D">رباعي 4D<small>عبر الزمن والموازي</small></button>
+    </div>
+
+    <span class="section-label">2. اختر وضع اللعب أو التدريب:</span>
+    <div class="btn-group four" id="modeGroup">
+      <button class="opt-btn active" data-mode="AI">ضد البوت 🤖<small>مباراة مصنفة ELO</small></button>
+      <button class="opt-btn" data-mode="PVP">لاعبان 👥<small>على نفس الجهاز</small></button>
+      <button class="opt-btn" data-mode="OPENING">الافتتاحيات 📚<small>الدفاع الفرنسي وغيرها</small></button>
+      <button class="opt-btn" data-mode="PUZZLE">ألغاز (420+) 🧩<small>تحديات عشوائية</small></button>
+    </div>
+
+    <!-- AI LEVEL OPTIONS -->
+    <div class="sub-panel" id="aiLevelBox">
+      <div class="slider-header">
+        <span>مستوى ذكاء البوت (تقييم البوت):</span>
+        <strong id="aiLevelLabel" style="color:var(--gold-bright)">المستوى 3 — متقدم (1350 ELO)</strong>
+      </div>
+      <input type="range" id="aiLevelSlider" min="1" max="5" value="3" />
+    </div>
+
+    <!-- OPENING TRAINER OPTIONS -->
+    <div class="sub-panel" id="openingBox" style="display:none">
+      <div style="font-size:13px;font-weight:700;color:var(--cyan)">اختر الافتتاحية للتدريب التفاعلي خطوة بخطوة:</div>
+      <select class="royal-select" id="openingSelect"></select>
+      <div id="openingDescPreview" style="font-size:12px;color:var(--text-muted);margin-top:6px"></div>
+    </div>
+
+    <!-- PUZZLE MODE OPTIONS -->
+    <div class="sub-panel" id="puzzleBox" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:13px;font-weight:700;color:var(--gold-bright)">بنك الألغاز التكتيكية (420 لغز متنوع):</span>
+        <select class="royal-select" id="puzzleFilterSelect" style="width:auto;margin-top:0;padding:6px 10px;font-size:12px">
+          <option value="ALL">جميع الألغاز العشوائية (420)</option>
+          <option value="MATE1">كش مات في نقلة واحدة</option>
+          <option value="MATE2">كش مات في نقلتين</option>
+          <option value="FORK">شوكة ملكية / مزدوجة</option>
+          <option value="PIN">تثبيت وربط القطع</option>
+          <option value="SKEWER">سيخ واختراق</option>
+          <option value="DISCOVERED">كش بالكَشف</option>
+          <option value="PROMO">ترقية بيدق حاسمة</option>
+        </select>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:6px">
+        يتم اختيار لغز عشوائي مع عرض <strong style="color:#fff">المهمة المطلوبة</strong> بوضوح وتعديل تقييم ELO تلقائياً.
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn">ابدأ الجلسة الآن ⚔️</button>
+  </div>
+</div>
+
+<div id="game-ui">
+  <div>
+    <div class="top-bar">
+      <button class="icon-btn" id="lobbyBtn">☰ القائمة</button>
+      <div class="pill" id="turnPill"><span class="dot" id="turnDot"></span><span id="turnText">دور الأبيض</span></div>
+      <div class="pill" style="border-color:rgba(16,185,129,0.45);color:var(--emerald)">ELO: <span id="hudEloVal">1200</span></div>
+      <div style="display:flex;gap:5px;">
+        <button class="icon-btn" data-switch-dim="2D">2D</button>
+        <button class="icon-btn active" data-switch-dim="3D">3D</button>
+        <button class="icon-btn" data-switch-dim="4D">4D</button>
+      </div>
+    </div>
+
+    <div id="mission-card">
+      <div class="mission-head">
+        <span id="missionTitle">🧩 لغز تكتيكي #1</span>
+        <span id="missionBadge">التقييم المطلوب: 1250 ELO</span>
+      </div>
+      <div class="mission-body" id="missionTask">المهمة: نفّذ كش مات في نقلة واحدة للأبيض!</div>
+      <div class="mission-sub" id="missionHint"></div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="timeline-bar" id="timelineBar">
+      <span>⏳ البُعد الرابع (الزمن):</span>
+      <button class="icon-btn" id="timePrevBtn">◀ السابق</button>
+      <span id="timeLabel">الحاضر (0)</span>
+      <button class="icon-btn" id="timeNextBtn">التالي ▶</button>
+      <button class="icon-btn" id="timeShiftBtn" style="border-color:var(--cyan);color:var(--cyan)">قفزة زمنية</button>
+    </div>
+    <div class="status-banner" id="statusBanner">اختر قطعة لبدء اللعب</div>
+    <div class="controls-row">
+      <button class="icon-btn" id="hintBtn" style="display:none;border-color:var(--cyan);color:var(--cyan)">💡 تلميح</button>
+      <button class="icon-btn" id="nextChallengeBtn" style="display:none;border-color:var(--emerald);color:var(--emerald)">⏭️ التالي</button>
+      <button class="icon-btn" id="undoBtn">↩ تراجع</button>
+      <button class="icon-btn" id="rotateBtn">🔄 تدوير الزاوية</button>
+      <button class="icon-btn" id="resetBtn">♻️ إعادة</button>
+    </div>
+  </div>
+</div>
+
+<div id="promo-modal">
+  <div class="promo-box">
+    <h3 style="margin:0;color:var(--gold-bright)">ترقية البيدق — اختر القطعة</h3>
+    <div class="promo-choices" id="promoChoices"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* 1. PERMANENTLY EMBEDDED NON-CONTROLLABLE AMBIENT AUDIO & SFX */
+  let audioCtx = null;
+  let ambientStarted = false;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    if (audioCtx && !ambientStarted) {
+      ambientStarted = true;
+      startPermanentAmbientMusic();
+    }
+  }
+
+  function startPermanentAmbientMusic() {
+    const master = audioCtx.createGain();
+    master.gain.value = 0.055;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 520;
+    filter.Q.value = 1.2;
+    master.connect(filter);
+    filter.connect(audioCtx.destination);
+
+    const chords = [
+      [146.83, 220.00, 293.66, 349.23],
+      [130.81, 196.00, 261.63, 329.63],
+      [116.54, 174.61, 233.08, 293.66],
+      [110.00, 164.81, 220.00, 277.18]
+    ];
+    let step = 0;
+
+    function playPadChord() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const notes = chords[step % chords.length];
+      step++;
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.22 / notes.length, now + 2.2);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 7.8);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now);
+        osc.stop(now + 8.0);
+      });
+    }
+    playPadChord();
+    setInterval(playPadChord, 6800);
+  }
+
+  function playSfx(type) {
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'select') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(740, now + 0.08);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.start(now); osc.stop(now + 0.1);
+    } else if (type === 'move') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(210, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.14);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now); osc.stop(now + 0.16);
+    } else if (type === 'capture') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(310, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.24);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.26);
+    } else if (type === 'check' || type === 'victory') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.setValueAtTime(880, now + 0.1);
+      if (type === 'victory') osc.frequency.setValueAtTime(1174.66, now + 0.2);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.start(now); osc.stop(now + 0.38);
+    } else if (type === 'error') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.linearRampToValueAtTime(115, now + 0.22);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.start(now); osc.stop(now + 0.25);
+    } else if (type === 'timeshift') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(960, now + 0.28);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.start(now); osc.stop(now + 0.32);
+    }
+  }
+
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => {
+    window.addEventListener(ev, ensureAudio, { passive: true });
+  });
+
+  /* 2. PERSISTENT ELO RATING SYSTEM & STATS */
+  const STORAGE_KEY = 'royal_chess_4d_academy_v1';
+  let playerStats = {
+    elo: 1200,
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    solvedIds: [],
+    completedOpenings: []
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && typeof saved.elo === 'number') {
+      playerStats = { ...playerStats, ...saved };
+    }
+  } catch (e) {}
+
+  function saveStats() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(playerStats)); } catch (e) {}
+    refreshEloUI();
+  }
+
+  function getEloTitle(elo) {
+    if (elo >= 2200) return 'أستاذ كبير أسطوري (GM) 👑';
+    if (elo >= 1900) return 'أستاذ دولي (IM) 🏆';
+    if (elo >= 1650) return 'خبير تكتيكي متمرس 🎖️';
+    if (elo >= 1400) return 'فارس ملكي محترف 🛡️';
+    if (elo >= 1200) return 'مقاتل شطرنج صاعد ⚔️';
+    return 'متدرب الأكاديمية الملكية 🌱';
+  }
+
+  function updateElo(opponentElo, actualScore, kFactor = 24) {
+    const expected = 1 / (1 + Math.pow(10, (opponentElo - playerStats.elo) / 400));
+    const delta = Math.round(kFactor * (actualScore - expected));
+    playerStats.elo = Math.max(600, playerStats.elo + delta);
+    saveStats();
+    return delta;
+  }
+
+  function refreshEloUI() {
+    document.getElementById('lobbyEloVal').textContent = playerStats.elo;
+    document.getElementById('hudEloVal').textContent = playerStats.elo;
+    document.getElementById('lobbyEloRank').textContent = getEloTitle(playerStats.elo);
+    document.getElementById('lobbyPuzzlesSolved').textContent = playerStats.solvedIds.length;
+    document.getElementById('lobbyOpeningsDone').textContent = playerStats.completedOpenings.length;
+    document.getElementById('lobbyWinLoss').textContent = playerStats.wins + ' فوز • ' + playerStats.losses + ' خسارة';
+  }
+
+  /* 3. COORDINATE HELPERS & CHESS ENGINE */
+  const PIECE_GLYPHS = {
+    w: { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙' },
+    b: { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' }
+  };
+  const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+  const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+
+  function sqToAlg(r, c) {
+    return FILES[c] + (8 - r);
+  }
+  function algToSq(alg) {
+    const c = FILES.indexOf(alg[0]);
+    const r = 8 - parseInt(alg[1], 10);
+    return [r, c];
+  }
+  function uciToCoords(uci) {
+    const from = algToSq(uci.slice(0, 2));
+    const to = algToSq(uci.slice(2, 4));
+    const promoType = uci.length > 4 ? uci[4].toUpperCase() : undefined;
+    return { from, to, promoType };
+  }
+  function moveToUci(m) {
+    return sqToAlg(m.from[0], m.from[1]) + sqToAlg(m.to[0], m.to[1]) + (m.promoType ? m.promoType.toLowerCase() : '');
+  }
+
+  function createEmptyBoard() {
+    return Array.from({ length: 8 }, () => Array(8).fill(null));
+  }
+
+  function createInitialBoard() {
+    const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+    const b = createEmptyBoard();
+    for (let c = 0; c < 8; c++) {
+      b[0][c] = { color: 'b', type: back[c], moved: false };
+      b[1][c] = { color: 'b', type: 'P', moved: false };
+      b[6][c] = { color: 'w', type: 'P', moved: false };
+      b[7][c] = { color: 'w', type: back[c], moved: false };
+    }
+    return b;
+  }
+
+  function buildBoardFromPlacements(placements) {
+    const b = createEmptyBoard();
+    for (const item of placements) {
+      const [alg, color, type, moved = true] = item;
+      const [r, c] = algToSq(alg);
+      b[r][c] = { color, type, moved };
+    }
+    return b;
+  }
+
+  function cloneBoard(b) {
+    return b.map(row => row.map(cell => cell ? { ...cell } : null));
+  }
+
+  function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+  function getPseudoMoves(b, r, c) {
+    const p = b[r][c];
+    if (!p) return [];
+    const moves = [];
+    const dir = p.color === 'w' ? -1 : 1;
+    const enemy = p.color === 'w' ? 'b' : 'w';
+
+    const pushIfValid = (nr, nc, extra = {}) => {
+      if (!inBounds(nr, nc)) return false;
+      const target = b[nr][nc];
+      if (!target) {
+        moves.push({ from: [r, c], to: [nr, nc], ...extra });
+        return true;
+      }
+      if (target.color === enemy) {
+        moves.push({ from: [r, c], to: [nr, nc], capture: true, ...extra });
+      }
+      return false;
+    };
+
+    if (p.type === 'P') {
+      const startRow = p.color === 'w' ? 6 : 1;
+      const promoRow = p.color === 'w' ? 0 : 7;
+      if (inBounds(r + dir, c) && !b[r + dir][c]) {
+        moves.push({ from: [r, c], to: [r + dir, c], promo: r + dir === promoRow });
+        if (r === startRow && !b[r + dir * 2][c]) {
+          moves.push({ from: [r, c], to: [r + dir * 2, c] });
+        }
+      }
+      for (const dc of [-1, 1]) {
+        const nr = r + dir, nc = c + dc;
+        if (inBounds(nr, nc) && b[nr][nc] && b[nr][nc].color === enemy) {
+          moves.push({ from: [r, c], to: [nr, nc], capture: true, promo: nr === promoRow });
+        }
+      }
+    } else if (p.type === 'N') {
+      [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr, dc]) => pushIfValid(r + dr, c + dc));
+    } else if (p.type === 'K') {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr || dc) pushIfValid(r + dr, c + dc);
+        }
+      }
+      if (!p.moved) {
+        if (b[r][7] && b[r][7].type === 'R' && !b[r][7].moved && !b[r][5] && !b[r][6]) {
+          moves.push({ from: [r, c], to: [r, 6], castle: 'K' });
+        }
+        if (b[r][0] && b[r][0].type === 'R' && !b[r][0].moved && !b[r][1] && !b[r][2] && !b[r][3]) {
+          moves.push({ from: [r, c], to: [r, 2], castle: 'Q' });
+        }
+      }
+    } else {
+      const dirs = [];
+      if (p.type === 'R' || p.type === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+      if (p.type === 'B' || p.type === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+      dirs.forEach(([dr, dc]) => {
+        let nr = r + dr, nc = c + dc;
+        while (pushIfValid(nr, nc)) { nr += dr; nc += dc; }
+      });
+    }
+    return moves;
+  }
+
+  function applyMoveRaw(b, move) {
+    const nb = cloneBoard(b);
+    const [fr, fc] = move.from;
+    const [tr, tc] = move.to;
+    const piece = { ...nb[fr][fc], moved: true };
+    if (move.promo) piece.type = move.promoType || 'Q';
+    nb[tr][tc] = piece;
+    nb[fr][fc] = null;
+    if (move.castle === 'K') {
+      nb[tr][5] = { ...nb[tr][7], moved: true };
+      nb[tr][7] = null;
+    } else if (move.castle === 'Q') {
+      nb[tr][3] = { ...nb[tr][0], moved: true };
+      nb[tr][0] = null;
+    }
+    return nb;
+  }
+
+  function isKingInCheck(b, color) {
+    let kr = -1, kc = -1;
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        if (b[r][c] && b[r][c].color === color && b[r][c].type === 'K') {
+          kr = r; kc = c; break;
+        }
+      }
+    }
+    if (kr === -1) return true;
+    const enemy = color === 'w' ? 'b' : 'w';
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        if (b[r][c] && b[r][c].color === enemy) {
+          const pm = getPseudoMoves(b, r, c);
+          if (pm.some(m => m.to[0] === kr && m.to[1] === kc)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function getLegalMovesForSquare(b, r, c) {
+    const p = b[r][c];
+    if (!p) return [];
+    return getPseudoMoves(b, r, c).filter(m => {
+      if (m.castle) {
+        if (isKingInCheck(b, p.color)) return false;
+        const stepC = m.castle === 'K' ? 5 : 3;
+        const midBoard = applyMoveRaw(b, { from: [r, c], to: [r, stepC] });
+        if (isKingInCheck(midBoard, p.color)) return false;
+      }
+      const nextB = applyMoveRaw(b, m);
+      return !isKingInCheck(nextB, p.color);
+    });
+  }
+
+  function getAllLegalMoves(b, color) {
+    const all = [];
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        if (b[r][c] && b[r][c].color === color) {
+          all.push(...getLegalMovesForSquare(b, r, c));
+        }
+      }
+    }
+    return all;
+  }
+
+
+  /* 4. OPENING TRAINER DATABASE (FRENCH DEFENSE & MORE) */
+  const OPENINGS_DB = [
+    {
+      id: 'french_main',
+      name: 'الدفاع الفرنسي — التفريع الرئيسي (French Defense)',
+      side: 'b',
+      elo: 1300,
+      desc: 'أنت تلعب بالأسود: واجه افتتاحية 1.e4 ببناء جدار صلب عبر 1...e6 ثم 2...d5 للسيطرة على الوسط والضغط على بيدق e4.',
+      steps: [
+        { uci: 'e2e4', note: 'الأبيض يبدأ باحتلال الوسط (1. e4).' },
+        { uci: 'e7e6', task: 'المهمة: ادفع البيدق إلى e6 لتأسيس الدفاع الفرنسي.', hint: 'حرّك البيدق من e7 إلى e6.' },
+        { uci: 'd2d4', note: 'الأبيض يعزز الوسط بالبيدق الثاني (2. d4).' },
+        { uci: 'd7d5', task: 'المهمة: اضرب وسط الأبيض فوراً بدفع البيدق إلى d5.', hint: 'حرّك البيدق من d7 إلى d5.' },
+        { uci: 'b1c3', note: 'الأبيض يحمي بيدق e4 بالحصان (3. Nc3).' },
+        { uci: 'g8f6', task: 'المهمة: انشر حصانك الملكي إلى f6 للضغط على e4.', hint: 'حرّك الحصان من g8 إلى f6.' },
+        { uci: 'c1g5', note: 'الأبيض يربط حصانك بالفيل (4. Bg5).' },
+        { uci: 'f8e7', task: 'المهمة: فك ربط الحصان بنشر الفيل الأسود إلى e7.', hint: 'حرّك الفيل من f8 إلى e7.' }
+      ]
+    },
+    {
+      id: 'french_advance',
+      name: 'الدفاع الفرنسي — تفريع التقدم (Advance Variation)',
+      side: 'b',
+      elo: 1350,
+      desc: 'أنت تلعب بالأسود ضد 3.e5: هاجم قاعدة سلسلة بيادق الأبيض فوراً عبر 3...c5!',
+      steps: [
+        { uci: 'e2e4', note: 'الأبيض يلعب 1. e4.' },
+        { uci: 'e7e6', task: 'المهمة: العب 1...e6 للدخول في الدفاع الفرنسي.', hint: 'حرّك البيدق من e7 إلى e6.' },
+        { uci: 'd2d4', note: 'الأبيض يلعب 2. d4.' },
+        { uci: 'd7d5', task: 'المهمة: العب 2...d5 لمنافسة الوسط.', hint: 'حرّك البيدق من d7 إلى d5.' },
+        { uci: 'e4e5', note: 'الأبيض يتقدم بالبيدق إلى e5 لكسب المساحة.' },
+        { uci: 'c7c5', task: 'المهمة: اضرب قاعدة سلسلة البيادق في d4 عبر 3...c5!', hint: 'حرّك البيدق من c7 إلى c5.' },
+        { uci: 'c2c3', note: 'الأبيض يدعم d4 بالبيدق c3.' },
+        { uci: 'b8c6', task: 'المهمة: زد الضغط على مربع d4 بنشر الحصان إلى c6.', hint: 'حرّك الحصان من b8 إلى c6.' }
+      ]
+    },
+    {
+      id: 'italian_game',
+      name: 'الافتتاح الإيطالي — جيووكو بيانو (Italian Game)',
+      side: 'w',
+      elo: 1200,
+      desc: 'أنت تلعب بالأبيض: انشر قطعك الخفيفة بسرعة وصوّب فيلك نحو أضعف نقطة لدى الأسود (f7).',
+      steps: [
+        { uci: 'e2e4', task: 'المهمة: افتتح المباراة بالسيطرة على الوسط عبر 1. e4.', hint: 'حرّك البيدق من e2 إلى e4.' },
+        { uci: 'e7e5', note: 'الأسود يرد بالمثل 1...e5.' },
+        { uci: 'g1f3', task: 'المهمة: انشر حصانك الملكي إلى f3 مهاجماً بيدق e5.', hint: 'حرّك الحصان من g1 إلى f3.' },
+        { uci: 'b8c6', note: 'الأسود يحمي البيدق بالحصان 2...Nc6.' },
+        { uci: 'f1c4', task: 'المهمة: انشر الفيل الإيطالي إلى c4 مصوباً نحو f7.', hint: 'حرّك الفيل من f1 إلى c4.' },
+        { uci: 'f8c5', note: 'الأسود ينشر فيله إلى c5.' },
+        { uci: 'c2c3', task: 'المهمة: هيّئ لدفع الوسط القوي (d4) عبر 4. c3.', hint: 'حرّك البيدق من c2 إلى c3.' }
+      ]
+    },
+    {
+      id: 'sicilian_najdorf',
+      name: 'الدفاع الصقلي — الهجوم الحاد (Sicilian Defense)',
+      side: 'b',
+      elo: 1450,
+      desc: 'أنت تلعب بالأسود: واجه 1.e4 بشكل غير متماثل عبر 1...c5 للسيطرة على مربع d4 وتوليد هجوم مضاد.',
+      steps: [
+        { uci: 'e2e4', note: 'الأبيض يلعب 1. e4.' },
+        { uci: 'c7c5', task: 'المهمة: أسس الدفاع الصقلي بدفع بيدق جناح الوزير إلى c5.', hint: 'حرّك البيدق من c7 إلى c5.' },
+        { uci: 'g1f3', note: 'الأبيض ينشر الحصان إلى f3.' },
+        { uci: 'd7d6', task: 'المهمة: أمّن مربع e5 وهيّئ لنشر الفيل عبر 2...d6.', hint: 'حرّك البيدق من d7 إلى d6.' },
+        { uci: 'd2d4', note: 'الأبيض يفتح الوسط عبر 3. d4.' },
+        { uci: 'c5d4', task: 'المهمة: بادل بيدق الجناح ببيدق الوسط عبر 3...cxd4.', hint: 'التقط البيدق في d4 ببيدق c5.' },
+        { uci: 'f3d4', note: 'الأبيض يستعيد البيدق بالحصان.' },
+        { uci: 'g8f6', task: 'المهمة: انشر حصانك إلى f6 لمهاجمة بيدق e4.', hint: 'حرّك الحصان من g8 إلى f6.' }
+      ]
+    },
+    {
+      id: 'queens_gambit',
+      name: 'مناورة الوزير المرفوضة (Queen’s Gambit)',
+      side: 'w',
+      elo: 1350,
+      desc: 'أنت تلعب بالأبيض: اعرض بيدق الجناح c4 لتشتيت بيدق وسط الأسود d5 والسيطرة الكاملة على المركز.',
+      steps: [
+        { uci: 'd2d4', task: 'المهمة: افتتح ببيدق الوزير 1. d4.', hint: 'حرّك البيدق من d2 إلى d4.' },
+        { uci: 'd7d5', note: 'الأسود يثبت بيدقه في الوسط 1...d5.' },
+        { uci: 'c2c4', task: 'المهمة: قدّم مناورة الوزير عبر 2. c4 للضغط على d5.', hint: 'حرّك البيدق من c2 إلى c4.' },
+        { uci: 'e7e6', note: 'الأسود يرفض المناورة ويحمي بيدقه عبر 2...e6.' },
+        { uci: 'b1c3', task: 'المهمة: زد الضغط على d5 بنشر الحصان إلى c3.', hint: 'حرّك الحصان من b1 إلى c3.' },
+        { uci: 'g8f6', note: 'الأسود ينشر حصانه إلى f6.' },
+        { uci: 'c1g5', task: 'المهمة: اربط الحصان الأسود عبر 4. Bg5.', hint: 'حرّك الفيل من c1 إلى g5.' }
+      ]
+    },
+    {
+      id: 'ruy_lopez',
+      name: 'الافتتاح الإسباني — روي لوبيز (Ruy Lopez)',
+      side: 'w',
+      elo: 1400,
+      desc: 'أنت تلعب بالأبيض: مارس ضغطاً استراتيجياً بعيد المدى على حصان c6 المدافع عن الوسط.',
+      steps: [
+        { uci: 'e2e4', task: 'المهمة: ابدأ بـ 1. e4.', hint: 'حرّك البيدق من e2 إلى e4.' },
+        { uci: 'e7e5', note: 'الأسود يلعب 1...e5.' },
+        { uci: 'g1f3', task: 'المهمة: انشر حصانك إلى f3.', hint: 'حرّك الحصان من g1 إلى f3.' },
+        { uci: 'b8c6', note: 'الأسود يحمي بـ 2...Nc6.' },
+        { uci: 'f1b5', task: 'المهمة: انشر الفيل الإسباني إلى b5 لتهديد المدافع عن e5.', hint: 'حرّك الفيل من f1 إلى b5.' },
+        { uci: 'a7a6', note: 'الأسود يطرد الفيل عبر 3...a6.' },
+        { uci: 'b5a4', task: 'المهمة: تراجع بالفيل إلى a4 مع إبقاء الضغط على القطر.', hint: 'حرّك الفيل من b5 إلى a4.' }
+      ]
+    },
+    {
+      id: 'caro_kann',
+      name: 'دفاع كارو-كان الصلب (Caro-Kann Defense)',
+      side: 'b',
+      elo: 1320,
+      desc: 'أنت تلعب بالأسود: حضّر لدفع d5 مع إبقاء طريق فيلك الأبيض مفتوحاً.',
+      steps: [
+        { uci: 'e2e4', note: 'الأبيض يلعب 1. e4.' },
+        { uci: 'c7c6', task: 'المهمة: العب 1...c6 لتأسيس دفاع كارو-كان.', hint: 'حرّك البيدق من c7 إلى c6.' },
+        { uci: 'd2d4', note: 'الأبيض يلعب 2. d4.' },
+        { uci: 'd7d5', task: 'المهمة: ادفع البيدق إلى d5 لمواجهة بيدق e4.', hint: 'حرّك البيدق من d7 إلى d5.' },
+        { uci: 'b1c3', note: 'الأبيض يلعب 3. Nc3.' },
+        { uci: 'd5e4', task: 'المهمة: بادل في الوسط عبر 3...dxe4.', hint: 'التقط البيدق في e4 ببيدق d5.' },
+        { uci: 'c3e4', note: 'الأبيض يستعيد البيدق بالحصان.' },
+        { uci: 'c8f5', task: 'المهمة: انشر فيلك خارج سلسلة البيادق إلى f5 مهاجماً الحصان.', hint: 'حرّك الفيل من c8 إلى f5.' }
+      ]
+    },
+    {
+      id: 'kings_indian',
+      name: 'الدفاع الهندي الملكي (King’s Indian Defense)',
+      side: 'b',
+      elo: 1500,
+      desc: 'أنت تلعب بالأسود: اسمح للأبيض ببناء وسط عريض ثم اضربه لاحقاً بهجوم مضاد كاسح.',
+      steps: [
+        { uci: 'd2d4', note: 'الأبيض يلعب 1. d4.' },
+        { uci: 'g8f6', task: 'المهمة: امنع e4 مؤقتاً بنشر الحصان إلى f6.', hint: 'حرّك الحصان من g8 إلى f6.' },
+        { uci: 'c2c4', note: 'الأبيض يلعب 2. c4.' },
+        { uci: 'g7g6', task: 'المهمة: حضّر لتفييل الفيل الملكي (Fianchetto) عبر 2...g6.', hint: 'حرّك البيدق من g7 إلى g6.' },
+        { uci: 'b1c3', note: 'الأبيض يلعب 3. Nc3.' },
+        { uci: 'f8g7', task: 'المهمة: ضع فيلك في g7 للسيطرة على القطر الطويل.', hint: 'حرّك الفيل من f8 إلى g7.' }
+      ]
+    }
+  ];
+
+  /* 5. PROCEDURAL + CURATED 420+ TACTICAL PUZZLE GENERATOR (WITH EXPLICIT ARABIC MISSION FOR EVERY PUZZLE) */
+  function generate420Puzzles() {
+    const puzzles = [];
+    let pid = 1;
+
+    // Group A: 60 Back-Rank Checkmate in 1 Move across all 8 files and variations
+    const filesCols = [0, 1, 2, 3, 4, 5, 6, 7];
+    filesCols.forEach((rkCol, idx) => {
+      for (let kingCol = 5; kingCol <= 7; kingCol++) {
+        if (Math.abs(rkCol - kingCol) <= 1) continue;
+        for (let startRow = 1; startRow <= 4; startRow++) {
+          if (puzzles.length >= 60) break;
+          const rkFrom = FILES[rkCol] + (8 - startRow);
+          const rkTo = FILES[rkCol] + '8';
+          const bkSq = FILES[kingCol] + '8';
+          const p1 = FILES[Math.max(0, kingCol - 1)] + '7';
+          const p2 = FILES[kingCol] + '7';
+          const p3 = kingCol < 7 ? FILES[kingCol + 1] + '7' : FILES[kingCol - 2] + '7';
+          puzzles.push({
+            id: pid++,
+            category: 'MATE1',
+            catLabel: 'كش مات في نقلة واحدة',
+            elo: 950 + (idx * 25) + (startRow * 15),
+            side: 'w',
+            task: 'المهمة: نفّذ كش مات في نقلة واحدة مستغلاً ضعف الصف الأخير للملك الأسود!',
+            hint: 'اصعد بالرخ إلى الصف الثامن (' + rkTo + ') لحصر الملك خلف بيادقه.',
+            pieces: [
+              ['g1', 'w', 'K'],
+              [rkFrom, 'w', 'R'],
+              [bkSq, 'b', 'K'],
+              [p1, 'b', 'P'],
+              [p2, 'b', 'P'],
+              [p3, 'b', 'P']
+            ],
+            solution: [rkFrom + rkTo]
+          });
+        }
+      }
+    });
+
+    // Group B: 60 Queen + Support Checkmate in 1 Move (various edge & corner patterns)
+    const qPatterns = [
+      { bk: 'h8', sup: ['g5', 'w', 'N'], qFrom: 'd4', qTo: 'h4', wk: 'g1', task: 'المهمة: وجّه ضربة كش مات بالوزير في نقلة واحدة بدعم الحصان!', hint: 'انقل الوزير إلى h4 محمياً بالحصان.' },
+      { bk: 'h8', sup: ['f6', 'w', 'B'], qFrom: 'd3', qTo: 'g7', wk: 'g1', task: 'المهمة: نفّذ كش مات حاسمة بالوزير على مربع g7 بدعم الفيل!', hint: 'اضرب مربع g7 بالوزير المحمي بالفيل.' },
+      { bk: 'a8', sup: ['c6', 'w', 'B'], qFrom: 'e4', qTo: 'b7', wk: 'b1', task: 'المهمة: نفّذ كش مات بالوزير في نقلة واحدة في الزاوية اليسرى!', hint: 'حرّك الوزير إلى b7 تحت حماية الفيل.' },
+      { bk: 'e8', sup: ['e6', 'w', 'K'], qFrom: 'a4', qTo: 'e7', wk: 'e6', task: 'المهمة: استخدم تعاون الملك والوزير لتنفيذ كش مات في نقلة واحدة!', hint: 'قدّم الوزير أمام الملك مباشرة إلى e7.' },
+      { bk: 'h5', sup: ['f5', 'w', 'K'], qFrom: 'd1', qTo: 'h1', wk: 'f5', task: 'المهمة: حاصر الملك الأسود على حافة الرقعة بكش مات في نقلة واحدة!', hint: 'انقل الوزير إلى العمود h في مربع h1.' },
+      { bk: 'a4', sup: ['c4', 'w', 'K'], qFrom: 'e8', qTo: 'a8', wk: 'c4', task: 'المهمة: نفّذ كش مات على العمود a في نقلة واحدة!', hint: 'انقل الوزير إلى a8 بينما يمنع ملكك هروب الخصم.' }
+    ];
+    for (let rep = 0; rep < 10; rep++) {
+      qPatterns.forEach((pat, i) => {
+        const extraPawnCol = FILES[rep % 6];
+        const pieces = [
+          [pat.bk, 'b', 'K'],
+          [pat.qFrom, 'w', 'Q'],
+          [pat.wk, 'w', 'K']
+        ];
+        if (pat.sup[0] !== pat.wk) pieces.push(pat.sup);
+        if (extraPawnCol !== pat.bk[0] && extraPawnCol !== pat.qTo[0]) {
+          pieces.push([extraPawnCol + '2', 'w', 'P']);
+        }
+        puzzles.push({
+          id: pid++,
+          category: 'MATE1',
+          catLabel: 'كش مات في نقلة واحدة',
+          elo: 1020 + rep * 20 + i * 10,
+          side: 'w',
+          task: pat.task,
+          hint: pat.hint,
+          pieces,
+          solution: [pat.qFrom + pat.qTo]
+        });
+      });
+    }
+
+    // Group C: 60 Knight Royal Forks & Double Forks
+    const forkTemplates = [
+      { nFrom: 'c3', nTo: 'd5', bk: 'e7', bq: 'c7', wk: 'g1', task: 'المهمة: نفّذ شوكة ملكية بالحصان تهاجم الملك والوزير معاً!', hint: 'اقفز بالحصان إلى d5 لتهديد الملك في e7 والوزير في c7.' },
+      { nFrom: 'f3', nTo: 'e5', bk: 'g6', bq: 'c6', wk: 'g1', task: 'المهمة: نفّذ شوكة مزدوجة بالحصان تكسب وزير الخصم!', hint: 'اقفز بالحصان إلى e5 لمهاجمة الملك والوزير في آن واحد.' },
+      { nFrom: 'd4', nTo: 'f5', bk: 'g7', br: 'd6', wk: 'b1', task: 'المهمة: نفّذ شوكة بالحصان على الملك والرخ في نقلة واحدة!', hint: 'اقفز بالحصان إلى f5.' },
+      { nFrom: 'b4', nTo: 'c6', bk: 'e7', br: 'a7', wk: 'g1', task: 'المهمة: اصنع شوكة بالحصان بين الملك والرخ!', hint: 'حرّك الحصان إلى c6.' },
+      { nFrom: 'e3', nTo: 'f5', bk: 'h6', bq: 'd6', wk: 'b1', task: 'المهمة: نفّذ شوكة تكتيكية بالحصان تربح الوزير الأسود!', hint: 'اقفز بالحصان إلى f5.' },
+      { nFrom: 'c4', nTo: 'e5', bk: 'g6', br: 'd7', wk: 'g1', task: 'المهمة: نفّذ شوكة بالحصان لربح الرخ الأسود!', hint: 'انقل الحصان إلى مربع e5.' }
+    ];
+    for (let rep = 0; rep < 10; rep++) {
+      forkTemplates.forEach((ft, i) => {
+        const pFile = FILES[(rep + 1) % 7];
+        const pieces = [
+          [ft.bk, 'b', 'K'],
+          [ft.bq ? ft.bq : ft.br, 'b', ft.bq ? 'Q' : 'R'],
+          [ft.nFrom, 'w', 'N'],
+          [ft.wk, 'w', 'K']
+        ];
+        if (pFile !== ft.wk[0] && pFile !== ft.nTo[0]) pieces.push([pFile + '2', 'w', 'P']);
+        puzzles.push({
+          id: pid++,
+          category: 'FORK',
+          catLabel: 'شوكة ملكية / مزدوجة',
+          elo: 1180 + rep * 22 + i * 12,
+          side: 'w',
+          task: ft.task,
+          hint: ft.hint,
+          pieces,
+          solution: [ft.nFrom + ft.nTo]
+        });
+      });
+    }
+
+    // Group D: 60 Absolute Pins (Bishop & Rook Pins winning Queen/Rook)
+    const pinTemplates = [
+      { pFrom: 'c1', pTo: 'g5', bk: 'd8', bq: 'e7', wk: 'g1', type: 'B', task: 'المهمة: ثبّت الوزير الأسود أمام ملكه بالفيل لربحه!', hint: 'حرّك الفيل إلى g5 لربط الوزير في e7 بالملك في d8.' },
+      { pFrom: 'f1', pTo: 'b5', bk: 'e8', bq: 'd7', wk: 'g1', type: 'B', task: 'المهمة: نفّذ تثبيتاً مطلقاً بالفيل على الوزير الأسود!', hint: 'انقل الفيل إلى b5 لربط الوزير بالملك.' },
+      { pFrom: 'a1', pTo: 'e1', bk: 'e8', bq: 'e5', wk: 'g1', type: 'R', task: 'المهمة: ثبّت الوزير الأسود على العمود المفتوح بالرخ!', hint: 'انقل الرخ إلى e1 لربط الوزير بالملك.' },
+      { pFrom: 'h1', pTo: 'd1', bk: 'd8', br: 'd4', wk: 'g1', type: 'R', task: 'المهمة: اربط الرخ الأسود أمام ملكه على عمود d!', hint: 'حرّك الرخ إلى d1.' },
+      { pFrom: 'b2', pTo: 'f6', bk: 'h8', bq: 'g7', wk: 'b1', type: 'B', task: 'المهمة: ثبّت الوزير على القطر الطويل للفوز به!', hint: 'انقل الفيل إلى f6.' },
+      { pFrom: 'a3', pTo: 'h3', bk: 'h6', bq: 'h5', wk: 'b1', type: 'R', task: 'المهمة: ثبّت الوزير الأسود أفقياً على الصف الخامس!', hint: 'حرّك الرخ إلى h5 أو h3؟ انتبه: الصف الخامس هو h5!' }
+    ];
+    pinTemplates[5].pFrom = 'a5';
+    pinTemplates[5].pTo = 'h5';
+    for (let rep = 0; rep < 10; rep++) {
+      pinTemplates.forEach((pt, i) => {
+        const pieces = [
+          [pt.bk, 'b', 'K'],
+          [pt.bq ? pt.bq : pt.br, 'b', pt.bq ? 'Q' : 'R'],
+          [pt.pFrom, 'w', pt.type],
+          [pt.wk, 'w', 'K']
+        ];
+        if (rep % 2 === 1) pieces.push(['a2', 'w', 'P']);
+        puzzles.push({
+          id: pid++,
+          category: 'PIN',
+          catLabel: 'تثبيت وربط القطع',
+          elo: 1220 + rep * 20 + i * 14,
+          side: 'w',
+          task: pt.task,
+          hint: pt.hint,
+          pieces,
+          solution: [pt.pFrom + pt.pTo]
+        });
+      });
+    }
+
+    // Group E: 60 Skewers (X-Ray Attacks through the King)
+    const skewerTemplates = [
+      { pFrom: 'a1', pTo: 'a8', bk: 'd8', bq: 'h8', wk: 'g1', type: 'R', task: 'المهمة: نفّذ تكتيك السيخ (Skewer) بالرخ لاختراق الملك وكسب الوزير خلفه!', hint: 'وجّه كش بالرخ من a8 ليجبر الملك على الابتعاد وتكسب الوزير في h8.' },
+      { pFrom: 'h1', pTo: 'h7', bk: 'e7', br: 'a7', wk: 'g1', type: 'R', task: 'المهمة: اخترق صف الملك بالرخ لكسب الرخ الأسود في الطرف الآخر!', hint: 'العب الرخ إلى h7 بكش ملك.' },
+      { pFrom: 'c1', pTo: 'a3', bk: 'd6', bq: 'g8', wk: 'g1', type: 'B', task: 'المهمة: نفّذ سيخاً قطرياً بالفيل لكسب الوزير الأسود!', hint: 'حرّك الفيل إلى a3 بكش على القطر الطويل.' },
+      { pFrom: 'f1', pTo: 'h3', bk: 'e6', br: 'b8', wk: 'g1', type: 'B', task: 'المهمة: هاجم الملك بالسيخ القطري لربح الرخ خلفه!', hint: 'انقل الفيل إلى h3.' },
+      { pFrom: 'b1', pTo: 'b8', bk: 'e8', bq: 'h8', wk: 'g1', type: 'R', task: 'المهمة: وجّه كش سيخ بالرخ على الصف الثامن لربح الوزير!', hint: 'حرّك الرخ إلى b8.' },
+      { pFrom: 'd2', pTo: 'a5', bk: 'd8', bq: 'g8', wk: 'g1', type: 'B', task: 'المهمة: نفّذ هجوم السيخ بالفيل على القطر a5-e8!', hint: 'انقل الفيل إلى a5.' }
+    ];
+    skewerTemplates[2].pTo = 'b4';
+    skewerTemplates[2].bk = 'd6';
+    skewerTemplates[2].bq = 'f8';
+    skewerTemplates[5].pTo = 'b6';
+    skewerTemplates[5].bk = 'd8';
+    skewerTemplates[5].bq = 'd8';
+    skewerTemplates[5] = { pFrom: 'd1', pTo: 'a4', bk: 'd7', bq: 'f8', wk: 'g1', type: 'B', task: 'المهمة: نفّذ سيخاً قطرياً بالفيل لكسب الوزير الأسود!', hint: 'حرّك الفيل إلى a4 بكش ملك.' };
+    skewerTemplates[2] = { pFrom: 'c1', pTo: 'a3', bk: 'd6', bq: 'f8', wk: 'g1', type: 'B', task: 'المهمة: نفّذ سيخاً قطرياً بالفيل لكسب الوزير الأسود!', hint: 'حرّك الفيل إلى a3 بكش ملك.' };
+
+    for (let rep = 0; rep < 10; rep++) {
+      skewerTemplates.forEach((st, i) => {
+        const pieces = [
+          [st.bk, 'b', 'K'],
+          [st.bq ? st.bq : st.br, 'b', st.bq ? 'Q' : 'R'],
+          [st.pFrom, 'w', st.type],
+          [st.wk, 'w', 'K']
+        ];
+        if (rep % 3 === 1) pieces.push(['h2', 'w', 'P']);
+        puzzles.push({
+          id: pid++,
+          category: 'SKEWER',
+          catLabel: 'سيخ واختراق',
+          elo: 1280 + rep * 22 + i * 12,
+          side: 'w',
+          task: st.task,
+          hint: st.hint,
+          pieces,
+          solution: [st.pFrom + st.pTo]
+        });
+      });
+    }
+
+    // Group F: 60 Discovered Check & Attack Puzzles
+    const discTemplates = [
+      { blockerFrom: 'e5', blockerTo: 'c6', slider: ['e1', 'w', 'R'], bk: 'e8', bq: 'c6', wk: 'g1', bType: 'N', task: 'المهمة: نفّذ كش بالكَشف والتقط وزير الخصم بالحصان في آن واحد!', hint: 'حرّك الحصان من e5 ليلتقط الوزير في c6 بينما يكشف الرخ e1 كشاً على الملك!' },
+      { blockerFrom: 'd4', blockerTo: 'f5', slider: ['a1', 'w', 'B'], bk: 'g7', bq: 'd6', wk: 'g1', bType: 'N', task: 'المهمة: افتح خط الفيل بكش بالكَشف وهاجم الوزير بالحصان!', hint: 'اقفز بالحصان من d4 إلى f5 ليكشف الفيل كشاً على الملك في g7.' },
+      { blockerFrom: 'e4', blockerTo: 'g5', slider: ['e1', 'w', 'R'], bk: 'e7', br: 'h7', wk: 'g1', bType: 'B', task: 'المهمة: نفّذ كش بالكَشف بالفيل لكسب الرخ الأسود!', hint: 'حرّك الفيل من e4 إلى g5.' },
+      { blockerFrom: 'c5', blockerTo: 'b7', slider: ['a3', 'w', 'B'], bk: 'f8', br: 'd8', wk: 'g1', bType: 'N', task: 'المهمة: نفّذ كش بالكَشف بالحصان لمهاجمة الرخ الأسود!', hint: 'اقفز بالحصان من c5 إلى b7.' },
+      { blockerFrom: 'd5', blockerTo: 'f6', slider: ['d1', 'w', 'R'], bk: 'd8', bq: 'h7', wk: 'g1', bType: 'N', task: 'المهمة: اكشف كش الرخ واقفز بالحصان لتهديد الوزير في h7!', hint: 'حرّك الحصان من d5 إلى f6.' },
+      { blockerFrom: 'f4', blockerTo: 'd5', slider: ['h2', 'w', 'B'], bk: 'c7', bq: 'b6', wk: 'g1', bType: 'N', task: 'المهمة: كش بالكَشف بالفيل مع هجوم مزدوج بالحصان على الوزير!', hint: 'اقفز بالحصان من f4 إلى d5.' }
+    ];
+    for (let rep = 0; rep < 10; rep++) {
+      discTemplates.forEach((dt, i) => {
+        const pieces = [
+          [dt.bk, 'b', 'K'],
+          [dt.bq ? dt.bq : dt.br, 'b', dt.bq ? 'Q' : 'R'],
+          [dt.blockerFrom, 'w', dt.bType],
+          dt.slider,
+          [dt.wk, 'w', 'K']
+        ];
+        if (rep % 2 === 1) pieces.push(['a2', 'w', 'P']);
+        puzzles.push({
+          id: pid++,
+          category: 'DISCOVERED',
+          catLabel: 'كش بالكَشف',
+          elo: 1360 + rep * 24 + i * 14,
+          side: 'w',
+          task: dt.task,
+          hint: dt.hint,
+          pieces,
+          solution: [dt.blockerFrom + dt.blockerTo]
+        });
+      });
+    }
+
+    // Group G: 60 Decisive Pawn Promotion & Checkmate in 2 Moves (completing 420+ puzzles!)
+    const promoAndMate2 = [
+      {
+        category: 'PROMO', catLabel: 'ترقية بيدق حاسمة',
+        task: 'المهمة: رقِّ البيدق إلى وزير مع توجيه كش مات فوري للملك الأسود!',
+        hint: 'ادفع البيدق من e7 إلى e8 واختر الوزير (Q).',
+        pieces: [['e7', 'w', 'P'], ['f6', 'w', 'K'], ['f8', 'b', 'K'], ['g7', 'b', 'P']],
+        solution: ['e7e8q']
+      },
+      {
+        category: 'PROMO', catLabel: 'ترقية بيدق حاسمة',
+        task: 'المهمة: رقِّ البيدق على العمود a لتنفيذ كش مات على الصف الثامن!',
+        hint: 'حرّك البيدق من a7 إلى a8 واختر الوزير.',
+        pieces: [['a7', 'w', 'P'], ['g1', 'w', 'K'], ['g8', 'b', 'K'], ['f7', 'b', 'P'], ['g7', 'b', 'P'], ['h7', 'b', 'P']],
+        solution: ['a7a8q']
+      },
+      {
+        category: 'PROMO', catLabel: 'ترقية بيدق حاسمة',
+        task: 'المهمة: التقط الرخ بالبيدق مع الترقية إلى وزير وكش ملك!',
+        hint: 'التقط الرخ في d8 ببيدق c7 واختر الوزير.',
+        pieces: [['c7', 'w', 'P'], ['d8', 'b', 'R'], ['g1', 'w', 'K'], ['g8', 'b', 'K']],
+        solution: ['c7d8q']
+      },
+      {
+        category: 'MATE2', catLabel: 'كش مات في نقلتين',
+        task: 'المهمة: نفّذ كش مات في نقلتين عبر التضحية بالوزير ثم كش مات بالرخ!',
+        hint: 'الخطوة 1: ضحِّ بالوزير في h7 (Qxh7+) ليجبر الملك على الالتقاط، ثم الرخ إلى h1!',
+        pieces: [['h5', 'w', 'Q'], ['a1', 'w', 'R'], ['f3', 'w', 'N'], ['g1', 'w', 'K'], ['g8', 'b', 'K'], ['h7', 'b', 'P'], ['f7', 'b', 'P']],
+        solution: ['h5h7', 'g8h7', 'a1h1']
+      },
+      {
+        category: 'MATE2', catLabel: 'كش مات في نقلتين',
+        task: 'المهمة: حاصر الملك الأسود بكش مات إجباري في نقلتين متتاليتين!',
+        hint: 'ابدأ بكش بالوزير في c8 ثم تابع بالرخ إلى d8.',
+        pieces: [['c4', 'w', 'Q'], ['d1', 'w', 'R'], ['g1', 'w', 'K'], ['g8', 'b', 'K'], ['f7', 'b', 'P'], ['g7', 'b', 'P']],
+        solution: ['c4c8', 'g8h7', 'c8f5']
+      },
+      {
+        category: 'MATE2', catLabel: 'كش مات في نقلتين',
+        task: 'المهمة: نفّذ هجوم سُلّم الرخين لإجبار كش مات في نقلتين!',
+        hint: 'ادفع الرخ الأول إلى a7 بكش ثم الثاني إلى b8.',
+        pieces: [['a2', 'w', 'R'], ['b1', 'w', 'R'], ['g1', 'w', 'K'], ['e7', 'b', 'K']],
+        solution: ['a2a7', 'e7d8', 'b1b8']
+      }
+    ];
+    promoAndMate2[4] = {
+      category: 'MATE2', catLabel: 'كش مات في نقلتين',
+      task: 'المهمة: نفّذ كش مات في نقلتين باستخدام الوزير والفيل!',
+      hint: 'العب الوزير إلى g6 بكش ثم اختم المات في g7.',
+      pieces: [['d3', 'w', 'Q'], ['c3', 'w', 'B'], ['g1', 'w', 'K'], ['h8', 'b', 'K'], ['g7', 'b', 'P']],
+      solution: ['d3g6', 'h8g8', 'g6g7']
+    };
+
+    for (let rep = 0; rep < 10; rep++) {
+      promoAndMate2.forEach((pm, i) => {
+        const pieces = pm.pieces.map(x => [...x]);
+        if (rep % 2 === 1 && pm.category !== 'MATE2') {
+          pieces.push(['b2', 'w', 'P']);
+        }
+        puzzles.push({
+          id: pid++,
+          category: pm.category,
+          catLabel: pm.catLabel,
+          elo: 1320 + rep * 25 + i * 18,
+          side: 'w',
+          task: pm.task,
+          hint: pm.hint,
+          pieces,
+          solution: [...pm.solution]
+        });
+      });
+    }
+
+    return puzzles;
+  }
+
+  const PUZZLES_DB = generate420Puzzles();
+  document.getElementById('lobbyTotalPuzzles').textContent = PUZZLES_DB.length;
+
+
+  /* 6. GAME STATE, OPENING & PUZZLE RUNNERS, AND 4D TIMELINE */
+  let dimension = '3D';
+  let gameMode = 'AI';
+  let aiLevel = 3;
+  const levelNames = {
+    1: 'المستوى 1 — مبتدئ (950 ELO)',
+    2: 'المستوى 2 — هاوٍ (1150 ELO)',
+    3: 'المستوى 3 — متقدم (1350 ELO)',
+    4: 'المستوى 4 — محترف (1600 ELO)',
+    5: 'المستوى 5 — أستاذ كبير (1950 ELO)'
+  };
+  const levelEloMap = { 1: 950, 2: 1150, 3: 1350, 4: 1600, 5: 1950 };
+
+  let board = [];
+  let turn = 'w';
+  let selected = null;
+  let legalMoves = [];
+  let history = [];
+  let viewHistoryIdx = -1;
+  let gameOver = false;
+  let boardFlipped = false;
+  let animMove = null;
+  let pendingPromo = null;
+
+  // Opening & Puzzle active state
+  let activeOpening = OPENINGS_DB[0];
+  let openingStepIdx = 0;
+  let activePuzzle = null;
+  let puzzleStepIdx = 0;
+  let puzzleFailedAttempt = false;
+
+  // Populate Lobby Particles
+  const floatWrap = document.getElementById('floatingPieces');
+  const glyphs = ['♔', '♕', '♖', '♗', '♘', '♙', '♚', '♛', '♜', '♝', '♞', '♟'];
+  for (let i = 0; i < 24; i++) {
+    const el = document.createElement('div');
+    el.className = 'float-glyph';
+    el.textContent = glyphs[i % glyphs.length];
+    el.style.left = (Math.random() * 96) + '%';
+    el.style.animationDuration = (9 + Math.random() * 11) + 's';
+    el.style.animationDelay = (-Math.random() * 14) + 's';
+    el.style.fontSize = (26 + Math.random() * 34) + 'px';
+    floatWrap.appendChild(el);
+  }
+
+  // Populate Opening Dropdown
+  const openingSelect = document.getElementById('openingSelect');
+  OPENINGS_DB.forEach((op, idx) => {
+    const opt = document.createElement('option');
+    opt.value = op.id;
+    opt.textContent = (idx + 1) + '. ' + op.name + ' (' + op.elo + ' ELO)';
+    openingSelect.appendChild(opt);
+  });
+  function syncOpeningPreview() {
+    const op = OPENINGS_DB.find(o => o.id === openingSelect.value) || OPENINGS_DB[0];
+    activeOpening = op;
+    document.getElementById('openingDescPreview').textContent = op.desc;
+  }
+  openingSelect.addEventListener('change', syncOpeningPreview);
+  syncOpeningPreview();
+
+  document.querySelectorAll('#dimGroup .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playSfx('select');
+      setDimension(btn.dataset.dim);
+    });
+  });
+
+  document.querySelectorAll('#modeGroup .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playSfx('select');
+      document.querySelectorAll('#modeGroup .opt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      gameMode = btn.dataset.mode;
+      document.getElementById('aiLevelBox').style.display = gameMode === 'AI' ? 'block' : 'none';
+      document.getElementById('openingBox').style.display = gameMode === 'OPENING' ? 'block' : 'none';
+      document.getElementById('puzzleBox').style.display = gameMode === 'PUZZLE' ? 'block' : 'none';
+    });
+  });
+
+  const aiSlider = document.getElementById('aiLevelSlider');
+  aiSlider.addEventListener('input', () => {
+    aiLevel = parseInt(aiSlider.value, 10);
+    document.getElementById('aiLevelLabel').textContent = levelNames[aiLevel];
+  });
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    playSfx('check');
+    document.getElementById('lobby').classList.add('hidden');
+    startSession();
+  });
+
+  document.getElementById('lobbyBtn').addEventListener('click', () => {
+    playSfx('select');
+    refreshEloUI();
+    document.getElementById('lobby').classList.remove('hidden');
+  });
+
+  document.querySelectorAll('[data-switch-dim]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playSfx('select');
+      setDimension(btn.dataset.switchDim);
+    });
+  });
+
+  function setDimension(dim) {
+    dimension = dim;
+    document.querySelectorAll('[data-switch-dim]').forEach(b => {
+      b.classList.toggle('active', b.dataset.switchDim === dim);
+    });
+    document.querySelectorAll('#dimGroup .opt-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.dim === dim);
+    });
+    document.getElementById('timelineBar').classList.toggle('visible', dim === '4D');
+    if (dim === '4D') {
+      updateTimelineUI();
+    } else {
+      viewHistoryIdx = -1;
+    }
+  }
+
+  function startSession() {
+    const missionCard = document.getElementById('mission-card');
+    const hintBtn = document.getElementById('hintBtn');
+    const nextBtn = document.getElementById('nextChallengeBtn');
+    document.getElementById('missionHint').textContent = '';
+
+    if (gameMode === 'OPENING') {
+      missionCard.classList.add('visible');
+      hintBtn.style.display = 'inline-block';
+      nextBtn.style.display = 'inline-block';
+      nextBtn.textContent = '⏭️ الافتتاحية التالية';
+      startOpeningTrainer(activeOpening);
+    } else if (gameMode === 'PUZZLE') {
+      missionCard.classList.add('visible');
+      hintBtn.style.display = 'inline-block';
+      nextBtn.style.display = 'inline-block';
+      nextBtn.textContent = '🎲 لغز عشوائي جديد';
+      startRandomPuzzle();
+    } else {
+      missionCard.classList.remove('visible');
+      hintBtn.style.display = 'none';
+      nextBtn.style.display = 'none';
+      resetStandardGame();
+    }
+  }
+
+  function resetStandardGame() {
+    board = createInitialBoard();
+    turn = 'w';
+    boardFlipped = false;
+    selected = null;
+    legalMoves = [];
+    history = [{ board: cloneBoard(board), turn: 'w', desc: 'البداية' }];
+    viewHistoryIdx = -1;
+    gameOver = false;
+    animMove = null;
+    updateHUD();
+    updateTimelineUI();
+    document.getElementById('statusBanner').textContent =
+      gameMode === 'AI'
+        ? 'مباراة مصنفة ضد البوت (' + levelEloMap[aiLevel] + ' ELO) — دورك بالأبيض'
+        : 'مباراة محلية للاعبين — دور الأبيض';
+  }
+
+  function startOpeningTrainer(op) {
+    activeOpening = op;
+    openingStepIdx = 0;
+    board = createInitialBoard();
+    turn = 'w';
+    boardFlipped = (op.side === 'b');
+    selected = null;
+    legalMoves = [];
+    history = [{ board: cloneBoard(board), turn: 'w', desc: 'بداية الافتتاحية' }];
+    viewHistoryIdx = -1;
+    gameOver = false;
+    animMove = null;
+
+    document.getElementById('missionTitle').textContent = '📚 ' + op.name;
+    document.getElementById('missionBadge').textContent = 'مكافأة الإتقان: +' + op.elo + ' ELO';
+    updateHUD();
+    updateTimelineUI();
+    advanceOpeningAutoMoves();
+  }
+
+  function advanceOpeningAutoMoves() {
+    if (openingStepIdx >= activeOpening.steps.length) {
+      gameOver = true;
+      playSfx('victory');
+      let bonusText = '';
+      if (!playerStats.completedOpenings.includes(activeOpening.id)) {
+        playerStats.completedOpenings.push(activeOpening.id);
+        const delta = updateElo(activeOpening.elo, 1, 20);
+        bonusText = ' (+' + Math.max(8, delta) + ' ELO)';
+      }
+      document.getElementById('missionTask').textContent = '🎉 أحسنت! أتممت خطوات ' + activeOpening.name + ' بنجاح!' + bonusText;
+      document.getElementById('statusBanner').textContent = 'تم إتقان الافتتاحية! اضغط "الافتتاحية التالية" للمتابعة';
+      return;
+    }
+
+    const step = activeOpening.steps[openingStepIdx];
+    if (turn !== activeOpening.side) {
+      document.getElementById('missionTask').textContent = step.note || 'انتظر نقلة الخصم...';
+      document.getElementById('statusBanner').textContent = step.note || 'الخصم ينفذ الافتتاحية...';
+      setTimeout(() => {
+        if (gameMode !== 'OPENING' || gameOver) return;
+        const parsed = uciToCoords(step.uci);
+        const legal = getLegalMovesForSquare(board, parsed.from[0], parsed.from[1]);
+        const mv = legal.find(m => m.to[0] === parsed.to[0] && m.to[1] === parsed.to[1]);
+        if (mv) {
+          applyAnimatedBoardMove(mv, true);
+          openingStepIdx++;
+          advanceOpeningAutoMoves();
+        }
+      }, 460);
+    } else {
+      document.getElementById('missionTask').textContent = step.task;
+      document.getElementById('statusBanner').textContent = 'دورك! نفّذ نقلة الافتتاحية المطلوبة';
+    }
+  }
+
+  function startRandomPuzzle() {
+    const filter = document.getElementById('puzzleFilterSelect').value;
+    let pool = filter === 'ALL' ? PUZZLES_DB : PUZZLES_DB.filter(p => p.category === filter);
+    if (!pool.length) pool = PUZZLES_DB;
+    const unsolved = pool.filter(p => !playerStats.solvedIds.includes(p.id));
+    const source = unsolved.length ? unsolved : pool;
+    const chosen = source[Math.floor(Math.random() * source.length)];
+
+    activePuzzle = chosen;
+    puzzleStepIdx = 0;
+    puzzleFailedAttempt = false;
+    board = buildBoardFromPlacements(chosen.pieces);
+    turn = chosen.side || 'w';
+    boardFlipped = (turn === 'b');
+    selected = null;
+    legalMoves = [];
+    history = [{ board: cloneBoard(board), turn, desc: 'وضعية اللغز #' + chosen.id }];
+    viewHistoryIdx = -1;
+    gameOver = false;
+    animMove = null;
+
+    document.getElementById('missionTitle').textContent = '🧩 لغز عشوائي #' + chosen.id + ' • ' + chosen.catLabel;
+    document.getElementById('missionBadge').textContent = 'مستوى اللغز: ' + chosen.elo + ' ELO';
+    document.getElementById('missionTask').textContent = chosen.task;
+    document.getElementById('missionHint').textContent = '';
+    document.getElementById('statusBanner').textContent = 'اقرأ المهمة أعلاه ونفّذ النقلة التكتيكية الصحيحة!';
+    updateHUD();
+    updateTimelineUI();
+  }
+
+  document.getElementById('hintBtn').addEventListener('click', () => {
+    playSfx('select');
+    if (gameMode === 'OPENING' && activeOpening && activeOpening.steps[openingStepIdx]) {
+      document.getElementById('missionHint').textContent = '💡 تلميح: ' + (activeOpening.steps[openingStepIdx].hint || '');
+    } else if (gameMode === 'PUZZLE' && activePuzzle) {
+      document.getElementById('missionHint').textContent = '💡 تلميح: ' + activePuzzle.hint;
+    }
+  });
+
+  document.getElementById('nextChallengeBtn').addEventListener('click', () => {
+    playSfx('select');
+    if (gameMode === 'OPENING') {
+      const curIdx = OPENINGS_DB.findIndex(o => o.id === activeOpening.id);
+      const nextOp = OPENINGS_DB[(curIdx + 1) % OPENINGS_DB.length];
+      openingSelect.value = nextOp.id;
+      syncOpeningPreview();
+      startOpeningTrainer(nextOp);
+    } else if (gameMode === 'PUZZLE') {
+      startRandomPuzzle();
+    }
+  });
+
+  function applyAnimatedBoardMove(move, silentSfx = false) {
+    const movingPiece = board[move.from[0]][move.from[1]];
+    const captured = Boolean(board[move.to[0]][move.to[1]]);
+    animMove = {
+      piece: { ...movingPiece },
+      from: [...move.from],
+      to: [...move.to],
+      startTime: performance.now(),
+      duration: 230
+    };
+    board = applyMoveRaw(board, move);
+    turn = turn === 'w' ? 'b' : 'w';
+    selected = null;
+    legalMoves = [];
+    viewHistoryIdx = -1;
+    history.push({ board: cloneBoard(board), turn, desc: 'Move ' + history.length });
+    updateTimelineUI();
+    updateHUD();
+    if (!silentSfx) {
+      const inCheck = isKingInCheck(board, turn);
+      playSfx(inCheck ? 'check' : (captured ? 'capture' : 'move'));
+    }
+  }
+
+  function executeMove(move) {
+    if (gameMode === 'OPENING') {
+      const expectedUci = activeOpening.steps[openingStepIdx]?.uci;
+      const playedUci = moveToUci(move);
+      if (playedUci !== expectedUci) {
+        playSfx('error');
+        document.getElementById('statusBanner').textContent = '❌ نقلة غير مطابقة للافتتاحية! حاول مرة أخرى أو اضغط "تلميح"';
+        selected = null;
+        legalMoves = [];
+        return;
+      }
+      applyAnimatedBoardMove(move, false);
+      openingStepIdx++;
+      advanceOpeningAutoMoves();
+      return;
+    }
+
+    if (gameMode === 'PUZZLE') {
+      const expectedUci = activePuzzle.solution[puzzleStepIdx];
+      const playedUci = moveToUci(move);
+      if (playedUci !== expectedUci) {
+        playSfx('error');
+        if (!puzzleFailedAttempt) {
+          puzzleFailedAttempt = true;
+          const delta = updateElo(activePuzzle.elo, 0, 16);
+          document.getElementById('statusBanner').textContent = '❌ نقلة خاطئة! (' + delta + ' ELO) — أعد المحاولة لحل المهمة';
+        } else {
+          document.getElementById('statusBanner').textContent = '❌ ليست النقلة الصحيحة! اضغط "تلميح" للمساعدة';
+        }
+        selected = null;
+        legalMoves = [];
+        return;
+      }
+
+      applyAnimatedBoardMove(move, false);
+      puzzleStepIdx++;
+
+      if (puzzleStepIdx >= activePuzzle.solution.length) {
+        gameOver = true;
+        playSfx('victory');
+        let eloMsg = '';
+        if (!playerStats.solvedIds.includes(activePuzzle.id)) {
+          playerStats.solvedIds.push(activePuzzle.id);
+          const delta = updateElo(activePuzzle.elo, 1, 20);
+          eloMsg = ' (+' + Math.max(5, delta) + ' ELO)';
+        } else {
+          saveStats();
+        }
+        document.getElementById('statusBanner').textContent = '🏆 رائع! تم إنجاز مهمة اللغز بنجاح!' + eloMsg;
+        document.getElementById('missionTask').textContent = '✅ مكتمل: ' + activePuzzle.task;
+      } else {
+        // Opponent forced response in multi-move puzzle
+        document.getElementById('statusBanner').textContent = '✓ نقلة ممتازة! الخصم يرد...';
+        setTimeout(() => {
+          if (gameMode !== 'PUZZLE' || gameOver) return;
+          const replyUci = activePuzzle.solution[puzzleStepIdx];
+          const parsed = uciToCoords(replyUci);
+          const legal = getLegalMovesForSquare(board, parsed.from[0], parsed.from[1]);
+          const mv = legal.find(m => m.to[0] === parsed.to[0] && m.to[1] === parsed.to[1]);
+          if (mv) {
+            applyAnimatedBoardMove(mv, false);
+            puzzleStepIdx++;
+            document.getElementById('statusBanner').textContent = 'الآن أكمل الضربة الحاسمة لإتمام المهمة!';
+          }
+        }, 420);
+      }
+      return;
+    }
+
+    // Standard AI or PVP match
+    const captured = Boolean(board[move.to[0]][move.to[1]]);
+    applyAnimatedBoardMove(move, true);
+
+    const inCheck = isKingInCheck(board, turn);
+    const nextMoves = getAllLegalMoves(board, turn);
+
+    if (nextMoves.length === 0) {
+      gameOver = true;
+      playSfx('victory');
+      const winner = turn === 'w' ? 'الأسود' : 'الأبيض';
+      if (inCheck) {
+        let eloSuffix = '';
+        if (gameMode === 'AI') {
+          const playerWon = (turn === 'b');
+          if (playerWon) playerStats.wins++; else playerStats.losses++;
+          const delta = updateElo(levelEloMap[aiLevel], playerWon ? 1 : 0, 28);
+          eloSuffix = ' (' + (delta >= 0 ? '+' : '') + delta + ' ELO)';
+        }
+        document.getElementById('statusBanner').textContent = 'كش مات! فاز ' + winner + ' بالمباراة 👑' + eloSuffix;
+      } else {
+        if (gameMode === 'AI') {
+          playerStats.draws++;
+          const delta = updateElo(levelEloMap[aiLevel], 0.5, 28);
+          document.getElementById('statusBanner').textContent = 'تعادل (طريق مسدود) 🤝 (' + (delta >= 0 ? '+' : '') + delta + ' ELO)';
+        } else {
+          document.getElementById('statusBanner').textContent = 'تعادل (طريق مسدود) 🤝';
+        }
+      }
+    } else if (inCheck) {
+      playSfx('check');
+      document.getElementById('statusBanner').textContent = 'تحذير: كش ملك على ' + (turn === 'w' ? 'الأبيض' : 'الأسود') + '!';
+    } else {
+      playSfx(captured ? 'capture' : 'move');
+      document.getElementById('statusBanner').textContent = captured ? 'تم أسر قطعة!' : 'تمت النقلة بنجاح';
+    }
+
+    if (!gameOver && gameMode === 'AI' && turn === 'b') {
+      setTimeout(runAIMove, 380);
+    }
+  }
+
+
+  /* 7. AI ENGINE WITH 5 DIFFICULTY LEVELS */
+  function evaluateBoard(b) {
+    let score = 0;
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = b[r][c];
+        if (!p) continue;
+        const centerBonus = (3.5 - Math.abs(3.5 - r)) * 4 + (3.5 - Math.abs(3.5 - c)) * 4;
+        const val = PIECE_VALUES[p.type] + centerBonus;
+        score += p.color === 'b' ? val : -val;
+      }
+    }
+    return score;
+  }
+
+  function minimax(b, depth, alpha, beta, maximizing) {
+    const color = maximizing ? 'b' : 'w';
+    const moves = getAllLegalMoves(b, color);
+    if (depth === 0 || moves.length === 0) {
+      if (moves.length === 0) {
+        if (isKingInCheck(b, color)) return maximizing ? -99999 : 99999;
+        return 0;
+      }
+      return evaluateBoard(b);
+    }
+
+    moves.sort((a, z) => (z.capture ? 1 : 0) - (a.capture ? 1 : 0));
+
+    if (maximizing) {
+      let maxEval = -Infinity;
+      for (const m of moves) {
+        const ev = minimax(applyMoveRaw(b, m), depth - 1, alpha, beta, false);
+        maxEval = Math.max(maxEval, ev);
+        alpha = Math.max(alpha, ev);
+        if (beta <= alpha) break;
+      }
+      return maxEval;
+    } else {
+      let minEval = Infinity;
+      for (const m of moves) {
+        const ev = minimax(applyMoveRaw(b, m), depth - 1, alpha, beta, true);
+        minEval = Math.min(minEval, ev);
+        beta = Math.min(beta, ev);
+        if (beta <= alpha) break;
+      }
+      return minEval;
+    }
+  }
+
+  function runAIMove() {
+    if (gameOver || turn !== 'b') return;
+    const moves = getAllLegalMoves(board, 'b');
+    if (moves.length === 0) return;
+
+    let chosen = moves[0];
+    if (aiLevel === 1) {
+      chosen = moves[Math.floor(Math.random() * moves.length)];
+    } else if (aiLevel === 2) {
+      const caps = moves.filter(m => m.capture);
+      chosen = caps.length && Math.random() < 0.7
+        ? caps[Math.floor(Math.random() * caps.length)]
+        : moves[Math.floor(Math.random() * moves.length)];
+    } else {
+      const depth = aiLevel === 3 ? 2 : (aiLevel === 4 ? 2 : 3);
+      let bestScore = -Infinity;
+      const candidates = [];
+      for (const m of moves) {
+        const sc = minimax(applyMoveRaw(board, m), depth - 1, -Infinity, Infinity, false);
+        if (sc > bestScore) {
+          bestScore = sc;
+          candidates.length = 0;
+          candidates.push(m);
+        } else if (sc === bestScore) {
+          candidates.push(m);
+        }
+      }
+      chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    }
+    executeMove(chosen);
+  }
+
+  /* 8. HUD, 4D TIMELINE CONTROLS & PROMOTION */
+  function updateHUD() {
+    const dot = document.getElementById('turnDot');
+    const txt = document.getElementById('turnText');
+    dot.classList.toggle('black', turn === 'b');
+    txt.textContent = turn === 'w' ? 'دور الأبيض' : (gameMode === 'AI' ? 'دور البوت 🤖' : 'دور الأسود');
+    refreshEloUI();
+  }
+
+  function updateTimelineUI() {
+    const idx = viewHistoryIdx === -1 ? history.length - 1 : viewHistoryIdx;
+    document.getElementById('timeLabel').textContent =
+      idx === history.length - 1 ? ('الحاضر (' + idx + ')') : ('الماضي (' + idx + '/' + (history.length - 1) + ')');
+  }
+
+  document.getElementById('timePrevBtn').addEventListener('click', () => {
+    playSfx('select');
+    const cur = viewHistoryIdx === -1 ? history.length - 1 : viewHistoryIdx;
+    if (cur > 0) {
+      viewHistoryIdx = cur - 1;
+      updateTimelineUI();
+    }
+  });
+
+  document.getElementById('timeNextBtn').addEventListener('click', () => {
+    playSfx('select');
+    if (viewHistoryIdx !== -1 && viewHistoryIdx < history.length - 1) {
+      viewHistoryIdx++;
+      if (viewHistoryIdx === history.length - 1) viewHistoryIdx = -1;
+      updateTimelineUI();
+    }
+  });
+
+  document.getElementById('timeShiftBtn').addEventListener('click', () => {
+    if (viewHistoryIdx === -1 || viewHistoryIdx >= history.length - 1) {
+      document.getElementById('statusBanner').textContent = 'اختر لحظة سابقة أولاً لعمل قفزة زمنية!';
+      return;
+    }
+    playSfx('timeshift');
+    const snap = history[viewHistoryIdx];
+    board = cloneBoard(snap.board);
+    turn = snap.turn;
+    history = history.slice(0, viewHistoryIdx + 1);
+    viewHistoryIdx = -1;
+    selected = null;
+    legalMoves = [];
+    gameOver = false;
+    updateHUD();
+    updateTimelineUI();
+    document.getElementById('statusBanner').textContent = '⏳ تم تفعيل القفزة الزمنية وتفريع الخط الزمني!';
+  });
+
+  document.getElementById('undoBtn').addEventListener('click', () => {
+    if (gameMode === 'PUZZLE') {
+      startSession();
+      return;
+    }
+    if (history.length <= 1) return;
+    playSfx('select');
+    const steps = (gameMode === 'AI' && turn === 'w' && history.length > 2) ? 2 : 1;
+    history = history.slice(0, history.length - steps);
+    const last = history[history.length - 1];
+    board = cloneBoard(last.board);
+    turn = last.turn;
+    viewHistoryIdx = -1;
+    selected = null;
+    legalMoves = [];
+    gameOver = false;
+    if (gameMode === 'OPENING') {
+      openingStepIdx = Math.max(0, openingStepIdx - steps);
+      advanceOpeningAutoMoves();
+    }
+    updateHUD();
+    updateTimelineUI();
+    document.getElementById('statusBanner').textContent = 'تم التراجع عن النقلة';
+  });
+
+  document.getElementById('rotateBtn').addEventListener('click', () => {
+    playSfx('select');
+    boardFlipped = !boardFlipped;
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    playSfx('select');
+    if (gameMode === 'PUZZLE' && activePuzzle) {
+      puzzleStepIdx = 0;
+      board = buildBoardFromPlacements(activePuzzle.pieces);
+      turn = activePuzzle.side || 'w';
+      boardFlipped = (turn === 'b');
+      selected = null;
+      legalMoves = [];
+      history = [{ board: cloneBoard(board), turn, desc: 'إعادة اللغز' }];
+      viewHistoryIdx = -1;
+      gameOver = false;
+      updateHUD();
+      updateTimelineUI();
+      document.getElementById('statusBanner').textContent = 'تمت إعادة وضعية اللغز #' + activePuzzle.id;
+    } else {
+      startSession();
+    }
+  });
+
+  function openPromotion(move) {
+    pendingPromo = move;
+    const modal = document.getElementById('promo-modal');
+    const wrap = document.getElementById('promoChoices');
+    wrap.innerHTML = '';
+    ['Q', 'R', 'B', 'N'].forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = 'promo-btn';
+      btn.textContent = PIECE_GLYPHS[turn][t];
+      btn.onclick = () => {
+        modal.classList.remove('open');
+        const m = { ...pendingPromo, promoType: t };
+        pendingPromo = null;
+        executeMove(m);
+      };
+      wrap.appendChild(btn);
+    });
+    modal.classList.add('open');
+  }
+
+  /* 9. HIGH-QUALITY 2D / 3D PERSPECTIVE / 4D MULTIVERSE RENDERER */
+  const canvas = document.getElementById('boardCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function projectPoint(col, row, layerOffset = 0, scaleOverride = 1) {
+    const cx = W * 0.5;
+    const cy = H * 0.56 + layerOffset;
+    const baseSize = Math.min(W * 0.88, H * 0.54) * scaleOverride;
+
+    if (dimension === '2D') {
+      const left = cx - baseSize * 0.5;
+      const top = cy - baseSize * 0.5;
+      return {
+        x: left + (col / 8) * baseSize,
+        y: top + (row / 8) * baseSize
+      };
+    }
+
+    const nx = (col - 4) / 4;
+    const ny = (row - 4) / 4;
+    const tilt = dimension === '4D' ? 0.50 : 0.60;
+    const persp = 1 + ny * 0.24;
+    const halfW = baseSize * 0.52 * persp;
+    const halfH = baseSize * 0.44 * tilt;
+
+    return {
+      x: cx + nx * halfW,
+      y: cy + ny * halfH
+    };
+  }
+
+  function screenToSquare(sx, sy) {
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const dr = boardFlipped ? 7 - r : r;
+        const dc = boardFlipped ? 7 - c : c;
+        const p1 = projectPoint(dc, dr);
+        const p2 = projectPoint(dc + 1, dr);
+        const p3 = projectPoint(dc + 1, dr + 1);
+        const p4 = projectPoint(dc, dr + 1);
+        if (pointInQuad(sx, sy, p1, p2, p3, p4)) {
+          return [r, c];
+        }
+      }
+    }
+    return null;
+  }
+
+  function pointInQuad(px, py, a, b, c, d) {
+    const sign = (p1, p2, p3) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+    const inTri = (p, v1, v2, v3) => {
+      const d1 = sign(p, v1, v2), d2 = sign(p, v2, v3), d3 = sign(p, v3, v1);
+      const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+      const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+      return !(hasNeg && hasPos);
+    };
+    return inTri({ x: px, y: py }, a, b, c) || inTri({ x: px, y: py }, a, c, d);
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    ensureAudio();
+    if (gameOver || pendingPromo) return;
+    if (gameMode === 'AI' && turn === 'b') return;
+    if (gameMode === 'OPENING' && turn !== activeOpening.side) return;
+    if (gameMode === 'PUZZLE' && turn !== (activePuzzle?.side || 'w')) return;
+    if (viewHistoryIdx !== -1) {
+      document.getElementById('statusBanner').textContent = 'أنت تستعرض الماضي — اضغط "الحاضر" أو "قفزة زمنية"';
+      return;
+    }
+
+    const sq = screenToSquare(e.clientX, e.clientY);
+    if (!sq) return;
+    const [r, c] = sq;
+
+    const foundMove = legalMoves.find(m => m.to[0] === r && m.to[1] === c);
+    if (foundMove) {
+      if (foundMove.promo) {
+        openPromotion(foundMove);
+      } else {
+        executeMove(foundMove);
+      }
+      return;
+    }
+
+    const piece = board[r][c];
+    if (piece && piece.color === turn) {
+      selected = [r, c];
+      legalMoves = getLegalMovesForSquare(board, r, c);
+      playSfx('select');
+      document.getElementById('statusBanner').textContent =
+        legalMoves.length ? ('متاح ' + legalMoves.length + ' نقلة قانونية') : 'لا توجد نقلات متاحة لهذه القطعة';
+    } else {
+      selected = null;
+      legalMoves = [];
+    }
+  });
+
+  function drawBoardLayer(bState, layerOffset, scaleOverride, alpha, isGhost) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    if (dimension !== '2D') {
+      const f1 = projectPoint(-0.25, -0.25, layerOffset + 12, scaleOverride);
+      const f2 = projectPoint(8.25, -0.25, layerOffset + 12, scaleOverride);
+      const f3 = projectPoint(8.25, 8.25, layerOffset + 14, scaleOverride);
+      const f4 = projectPoint(-0.25, 8.25, layerOffset + 14, scaleOverride);
+      ctx.beginPath();
+      ctx.moveTo(f1.x, f1.y); ctx.lineTo(f2.x, f2.y); ctx.lineTo(f3.x, f3.y); ctx.lineTo(f4.x, f4.y);
+      ctx.closePath();
+      ctx.fillStyle = isGhost ? 'rgba(56, 189, 248, 0.14)' : '#1a140d';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = isGhost ? 'rgba(56, 189, 248, 0.5)' : 'rgba(234, 179, 8, 0.65)';
+      ctx.stroke();
+    }
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const dr = boardFlipped ? 7 - r : r;
+        const dc = boardFlipped ? 7 - c : c;
+        const p1 = projectPoint(dc, dr, layerOffset, scaleOverride);
+        const p2 = projectPoint(dc + 1, dr, layerOffset, scaleOverride);
+        const p3 = projectPoint(dc + 1, dr + 1, layerOffset, scaleOverride);
+        const p4 = projectPoint(dc, dr + 1, layerOffset, scaleOverride);
+
+        const isLight = (r + c) % 2 === 0;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+        ctx.closePath();
+
+        if (isGhost) {
+          ctx.fillStyle = isLight ? 'rgba(56, 189, 248, 0.22)' : 'rgba(14, 116, 144, 0.28)';
+        } else {
+          ctx.fillStyle = isLight ? '#e2d5b7' : '#334155';
+        }
+        ctx.fill();
+        ctx.lineWidth = 0.6;
+        ctx.strokeStyle = 'rgba(234, 179, 8, 0.18)';
+        ctx.stroke();
+
+        if (!isGhost) {
+          if (selected && selected[0] === r && selected[1] === c) {
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+            ctx.fill();
+          }
+          const mv = legalMoves.find(m => m.to[0] === r && m.to[1] === c);
+          if (mv) {
+            const cx = (p1.x + p2.x + p3.x + p4.x) * 0.25;
+            const cy = (p1.y + p2.y + p3.y + p4.y) * 0.25;
+            ctx.beginPath();
+            ctx.arc(cx, cy, mv.capture ? 13 : 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = mv.capture ? 'rgba(244, 63, 94, 0.80)' : 'rgba(16, 185, 129, 0.86)';
+            ctx.fill();
+          }
+
+          // Coordinate labels on edges
+          if (dr === 7) {
+            ctx.fillStyle = isLight ? '#334155' : '#cbd5e1';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText(FILES[c], p4.x + 6, p4.y - 4);
+          }
+          if (dc === 0) {
+            ctx.fillStyle = isLight ? '#334155' : '#cbd5e1';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText(String(8 - r), p1.x + 5, p1.y + 11);
+          }
+        }
+      }
+    }
+
+    for (let dr = 0; dr < 8; dr++) {
+      for (let dc = 0; dc < 8; dc++) {
+        const r = boardFlipped ? 7 - dr : dr;
+        const c = boardFlipped ? 7 - dc : dc;
+        const piece = bState[r][c];
+        if (!piece) continue;
+
+        let drawCol = dc + 0.5;
+        let drawRow = dr + 0.5;
+        let lift = 0;
+
+        if (!isGhost && animMove && animMove.to[0] === r && animMove.to[1] === c) {
+          const t = Math.min(1, (performance.now() - animMove.startTime) / animMove.duration);
+          if (t < 1) {
+            const fdc = (boardFlipped ? 7 - animMove.from[1] : animMove.from[1]) + 0.5;
+            const fdr = (boardFlipped ? 7 - animMove.from[0] : animMove.from[0]) + 0.5;
+            drawCol = fdc + (drawCol - fdc) * t;
+            drawRow = fdr + (drawRow - fdr) * t;
+            lift = Math.sin(t * Math.PI) * 26;
+          } else {
+            animMove = null;
+          }
+        }
+
+        const pos = projectPoint(drawCol, drawRow, layerOffset, scaleOverride);
+        const size = (dimension === '2D' ? 34 : 36) * scaleOverride * (1 + (drawRow - 4) * 0.04);
+
+        if (dimension !== '2D') {
+          ctx.beginPath();
+          ctx.ellipse(pos.x, pos.y + 4, size * 0.42, size * 0.22, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.ellipse(pos.x, pos.y - lift, size * 0.36, size * 0.18, 0, 0, Math.PI * 2);
+          ctx.fillStyle = piece.color === 'w' ? '#f8fafc' : '#0f172a';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = piece.color === 'w' ? '#eab308' : '#38bdf8';
+          ctx.stroke();
+        }
+
+        const yOffset = dimension === '2D' ? 0 : -size * 0.36 - lift;
+        ctx.font = 'bold ' + Math.round(size) + 'px "Segoe UI Symbol", "Apple Color Emoji", serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = piece.color === 'w' ? '#1e293b' : '#facc15';
+        ctx.strokeText(PIECE_GLYPHS[piece.color][piece.type], pos.x, pos.y + yOffset);
+
+        ctx.fillStyle = piece.color === 'w' ? '#ffffff' : '#0b1120';
+        ctx.fillText(PIECE_GLYPHS[piece.color][piece.type], pos.x, pos.y + yOffset);
+      }
+    }
+    ctx.restore();
+  }
+
+  function renderLoop() {
+    ctx.clearRect(0, 0, W, H);
+
+    const grad = ctx.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.55);
+    grad.addColorStop(0, dimension === '4D' ? 'rgba(56, 189, 248, 0.14)' : 'rgba(234, 179, 8, 0.10)');
+    grad.addColorStop(1, 'rgba(7, 11, 20, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    const activeBoard = viewHistoryIdx !== -1 && history[viewHistoryIdx]
+      ? history[viewHistoryIdx].board
+      : board;
+
+    if (dimension === '4D') {
+      const pastIdx = Math.max(0, (viewHistoryIdx === -1 ? history.length - 1 : viewHistoryIdx) - 1);
+      if (history[pastIdx]) {
+        drawBoardLayer(history[pastIdx].board, -125, 0.66, 0.52, true);
+      }
+      const cTop = projectPoint(4, 4, -125, 0.66);
+      const cBot = projectPoint(4, 4, 28, 0.94);
+      const beam = ctx.createLinearGradient(cTop.x, cTop.y, cBot.x, cBot.y);
+      beam.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+      beam.addColorStop(1, 'rgba(234, 179, 8, 0.05)');
+      ctx.strokeStyle = beam;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(cTop.x, cTop.y); ctx.lineTo(cBot.x, cBot.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawBoardLayer(activeBoard, 28, 0.94, 1.0, false);
+    } else {
+      drawBoardLayer(activeBoard, 0, 1.0, 1.0, false);
+    }
+
+    requestAnimationFrame(renderLoop);
+  }
+
+  refreshEloUI();
+  resetStandardGame();
+  requestAnimationFrame(renderLoop);
+})();
+</script>
+</body>
+</html>
